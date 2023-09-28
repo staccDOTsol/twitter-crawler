@@ -1,5 +1,5 @@
 const Twitter = require('./adapters/twitter/twitter.js'); 
-const db = require('./helpers/db');
+const db = require('./helpers/dbModel')
 const { Web3Storage } = require('web3.storage');
 const Data = require('./model/data');
 const dotenv = require('dotenv');
@@ -35,8 +35,9 @@ class TwitterTask {
     this.round = round;
     this.lastRoundCheck = Date.now();
     this.isRunning = false;
-    this.searchTerm = 'Web3';
+    this.searchTerm = 'list%3A%40therealchaseeb%2FSolana%20Developers&f=live';
     this.adapter = null;
+    this.db = db;
     this.setAdapter = async ( ) => {
       const username = process.env.TWITTER_USERNAME;
       const password = process.env.TWITTER_PASSWORD;
@@ -74,7 +75,7 @@ class TwitterTask {
   async start () {
     await this.setAdapter();
 
-    // await db.initializeData();
+    //await db.initializeData();
 
     this.isRunning = true;
 

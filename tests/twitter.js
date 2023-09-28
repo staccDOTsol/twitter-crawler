@@ -11,7 +11,7 @@ const Data = require('../model/data');
 const run = async () => {
     const args = process.argv.slice(2);
 
-    var searchTerm = args.length > 0 ? args[0] : 'Web3';
+    var searchTerm = args.length > 0 ? args[0] : 'list%3A%40therealchaseeb%2FSolana%20Developers&f=live';
 
     let query = {
         limit: 100,

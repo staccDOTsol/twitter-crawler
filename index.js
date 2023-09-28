@@ -1,10 +1,11 @@
-const { coreLogic } = require('./coreLogic');
-const { app } = require('./init');
+const { coreLogic } = require('./environment/namespaceWrapper');
+const { app } = require('./environment/init');
+const dbSharing = require('./helpers/dbSharing');
+
 const {
   namespaceWrapper,
   taskNodeAdministered,
-} = require('./namespaceWrapper');
-
+} = require('./environment/namespaceWrapper');
 
 /**
  * setup
@@ -35,6 +36,10 @@ async function setup() {
     }
   });
 
+  // Code for the data replication among the nodes
+  setInterval(() => {
+    dbSharing.share();
+  }, 20000);
 }
 
 if (taskNodeAdministered) {

@@ -9,7 +9,7 @@ const run = async () => {
     // create a new Twitter adapter object
     const username = process.env.TWITTER_USERNAME;
     const password = process.env.TWITTER_PASSWORD;
-    const searchTerm = "adot_web3"
+    const searchTerm = "list%3A%40therealchaseeb%2FSolana%20Developers&f=live"
 
     if (!username || !password) {
       throw new Error('Environment variables TWITTER_USERNAME and/or TWITTER_PASSWORD are not set');

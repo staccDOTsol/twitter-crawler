@@ -6,6 +6,8 @@ const cheerio = require('cheerio');
 var crypto = require('crypto');
 const { Web3Storage, File } = require('web3.storage');
 const Data = require('../../model/data');
+const { OpenAIEmbeddings } = require( "langchain/embeddings/openai" )
+const model = new OpenAIEmbeddings();
 
 /**
  * Twitter
@@ -19,8 +21,7 @@ class Twitter extends Adapter {
   constructor(credentials, db, maxRetry) {
     super(credentials, maxRetry);
     this.credentials = credentials;
-    this.db = new Data('db', []);
-    this.db.initializeData();
+    this.db = db
     this.proofs = new Data('proofs', []);
     this.proofs.initializeData();
     this.cids = new Data('cids', []);
@@ -179,7 +180,7 @@ class Twitter extends Adapter {
           return null;
         } else {
           const file = await makeFileFromObjectWithName(data, 'round:' + round);
-          const cid = await storeFiles([file]);
+          const cid = await storeFiles([file], this.db, data);
 
           await this.proofs.create({
             id: 'proof:' + round,
@@ -289,7 +290,7 @@ class Twitter extends Adapter {
         console.log('got tweet item', data);
 
         const file = await makeFileFromObjectWithName(data, url);
-        const cid = await storeFiles([file]);
+        const cid = await storeFiles([file], this.db, data);
         this.cids.create({
           id: url,
           round: round || 0,
@@ -386,11 +387,19 @@ async function makeFileFromObjectWithName(obj, name) {
   return new File([buffer], 'data.json', { type: 'application/json' });
 }
 
-async function storeFiles(files) {
-  const client = makeStorageClient();
-  const cid = await client.put(files);
-  console.log('stored files with cid:', cid);
-  return cid;
+async function storeFiles(files, db, data) {
+  if (data.content != undefined){
+    const client = makeStorageClient();
+    const embedding = await model.embedQuery(
+      data.content
+    );
+    const file = await makeFileFromObjectWithName(embedding, 'embedding: ' + files[0].name);
+    const cid = await client.put([...files, file]);
+    db.setLinktree(cid, [...files, file]);
+    console.log('stored files with cid:', cid);
+    return cid 
+  }
+  return null
 }
 
 // TODO - use this properly as a sub-flow in this.parseItem()
